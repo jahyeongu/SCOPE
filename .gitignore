@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+.claude/
+runs/
+uploads/
+*.hwp
+scope_screenshot.png
+소스코드기술서_SCOPE_본문.txt
+.DS_Store
+*.swp
+.env
+.venv/
+venv/

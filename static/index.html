@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scout Model Validator</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">SCOPE Model Selection</p>
+          <h1>SCOPE</h1>
+          <p class="lead">
+            Fine-tuning 효과를 예측해 가장 적합한 기반 모델을 찾습니다.
+          </p>
+        </div>
+        <div class="system-card">
+          <span class="status-dot" id="healthDot"></span>
+          <div>
+            <strong id="healthText">서버 확인 중</strong>
+            <small id="healthDetail">Scout runtime 연결 상태를 점검합니다.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="workbench">
+        <form id="runForm" class="panel control-panel">
+          <div class="panel-head">
+            <h2>검증 설정</h2>
+            <span>Step A/B/C</span>
+          </div>
+
+          <label class="field">
+            <span>대상 데이터 JSONL 업로드</span>
+            <input id="fileInput" type="file" accept=".jsonl,.json,.txt" />
+            <input id="uploadedPath" type="hidden" />
+            <small id="uploadState">JSONL은 text, instruction, question, prompt, messages 필드를 읽습니다.</small>
+          </label>
+
+          <label class="field">
+            <span>또는 로컬 JSONL 경로</span>
+            <input id="targetPath" type="text" placeholder="/root/nella/.../train.jsonl" />
+          </label>
+
+          <label class="field">
+            <span>또는 텍스트 직접 입력</span>
+            <textarea id="targetText" rows="5" placeholder="문단을 빈 줄로 구분하면 각 문단을 하나의 샘플로 변환합니다."></textarea>
+          </label>
+
+          <label class="field">
+            <span>후보 모델 ID</span>
+            <textarea id="modelIds" rows="6">Qwen/Qwen2.5-1.5B-Instruct
+Qwen/Qwen2.5-Coder-1.5B-Instruct
+tiiuae/Falcon3-1B-Instruct</textarea>
+            <small>쉼표 또는 줄바꿈으로 여러 모델을 입력합니다. 모델은 순차적으로 로드됩니다.</small>
+          </label>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>RF 기준 데이터셋</span>
+              <select id="closestSource">
+                <option value="coqa">coqa</option>
+                <option value="gsm8k">gsm8k</option>
+                <option value="openbookqa">openbookqa</option>
+                <option value="mathqa">mathqa</option>
+                <option value="pubmedqa">pubmedqa</option>
+                <option value="olaph">olaph</option>
+                <option value="auto">auto similarity</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>dtype</span>
+              <select id="dtype">
+                <option value="bfloat16">bfloat16</option>
+                <option value="float16">float16</option>
+                <option value="float32">float32</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid-3">
+            <label class="field">
+              <span>target name</span>
+              <input id="targetName" type="text" value="scout_target" />
+            </label>
+            <label class="field">
+              <span>max length</span>
+              <input id="maxLength" type="number" min="64" value="1024" />
+            </label>
+            <label class="field">
+              <span>seed</span>
+              <input id="seed" type="number" value="42" />
+            </label>
+          </div>
+
+          <button id="runButton" type="submit">Scout 검증 시작</button>
+        </form>
+
+        <section class="panel output-panel">
+          <div class="panel-head">
+            <h2>실행 상태</h2>
+            <span id="jobId">대기 중</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <strong id="phaseLabel">queued</strong>
+              <span id="percentLabel">0%</span>
+            </div>
+            <div class="bar"><div id="barFill"></div></div>
+            <p id="messageLine">설정을 입력하고 검증을 시작하세요.</p>
+          </div>
+
+          <div class="results" id="results" hidden>
+            <div class="result-banner">
+              <span>Top Model</span>
+              <strong id="topModel">-</strong>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Model</th>
+                  <th>Predicted Δ</th>
+                  <th>Std</th>
+                </tr>
+              </thead>
+              <tbody id="resultRows"></tbody>
+            </table>
+            <p class="artifact" id="artifactPath"></p>
+          </div>
+
+          <div class="log-head">
+            <h3>로그</h3>
+            <button id="clearLog" type="button">Clear</button>
+          </div>
+          <pre id="logBox"></pre>
+        </section>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
